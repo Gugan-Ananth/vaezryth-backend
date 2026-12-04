@@ -1,126 +1,127 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Vaezryth
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Vaezryth is the NestJS backend for Study Hall. Study Hall is a quiet place to sit down, name the work, start a clock, and leave with an honest record of the day. The phone holds the timer. Vaezryth holds the story, so the log still exists after the app is killed, the battery dies, or the person opens another device.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Someone opens the hall, types a task or picks a recent one, and starts. The clock is wall time from that moment, with breaks taken out. They work, pause if they want, and mark the task complete or stop. The end of the sitting shows how long they sat, how far a goal moved, and the line written into today. They can sit again, take a break, or leave. Goals, the week, the month, and later facts live on the dashboard. They are optional before the first sitting.
 
-## Description
+The hall stays small on purpose. There is no profile, no inbox, no characters, and no voice. The app does not watch other apps, lock the phone, or invent progress. Rest is a logged state. A percent moves only when focused time or a finished task lands on a goal the person chose.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## What this service owns
 
-## Project setup
+The client sends a small set of sitting events. Vaezryth appends them, folds them into a sitting, and answers every later view from that log. Replaying the events produces the same lines and the same goal numbers on every device.
 
-```bash
-$ yarn install
+| Record | What it stores |
+| --- | --- |
+| Account | An opaque user id, a guest flag, an optional verified email, and a recovery code shown once |
+| Sitting events | An append-only log: `start`, `checkpoint`, `break_start`, `break_end`, `complete`, `stop`, `reconcile` |
+| Sitting | The fold of those events: `started_at`, `last_seen_at`, `ended_at`, `end_reason`, focused time, and break time |
+| Task | A piece of work small enough to start today. It may point at a goal |
+| Goal | One aim, one unit, one target, and the window that target covers |
+| Daily log, week, month, facts | Queries over the same sittings. The client does not send a score |
+| Zen mix | Layer names and volumes for the built-in mix. Imported audio stays on the device |
+| Quote | A content id on the end event, so the same line is not shown twice in a row |
+
+A sitting ends as `completed`, `stopped`, or `closed`. A break sits inside a sitting. It is not an end.
+
+## Accounts
+
+A guest seat is one tap. The server creates an account tied to an opaque id, with no form and no profile. The person can sit immediately.
+
+When they want the same seat on another device, they claim it in two steps: an email, then a code. A throwaway address is enough. There is no password. A recovery code, shown once, lets a guest reclaim the seat without email. The account exists so the log survives a reinstall.
+
+## The clock and the daily log
+
+A sitting is a start and an end. Focused time is `ended_at - started_at - breaks` for a finished sitting, and `now - started_at - breaks` while one is open. Checkpoints every several minutes, while the process is alive, give a kill a last honest moment. They are durability, not a behavior report.
+
+The phone keeps events until the network returns. Vaezryth merges them by sitting id. It does not fill in minutes that were never saved.
+
+- One open sitting per account. Starting on another device closes the previous sitting at its last checkpoint.
+- If the process dies, the next open reconciles the sitting. It ends at the last checkpoint, with reason `closed`. Overnight gaps are not focus. A sitting still open after a long gap, or past a hard cap of a few hours and never into the next day, ends at that last saved moment.
+- A complete under a few seconds stays in the log and does not move the goal.
+- Client time and server receipt time are both stored. A client clock that jumps far backward or forward is repaired with the server receipt time.
+
+Worked example. They start algorithms at 19:00. A checkpoint lands at 19:20. The phone dies at 19:24. Next morning the sitting is `closed` at 19:20. The goal receives 20 minutes. The missing four minutes are dropped on purpose.
+
+Today's log is one line per sitting: task, start, end, focused time, breaks, and reason. That line is the source a person can check a fact against.
+
+## Goals
+
+A goal has a unit the person chose.
+
+- **Minutes.** "20 hours on algorithms this month." A 40-minute sitting moves it by 40 minutes.
+- **Tasks.** "12 chapters." Completing the task counts as one, whatever the duration was.
+- **Milestones.** A short list they wrote. Checking one moves the bar by one.
+
+An aim with no target, such as "become better at math," stays an aim. Sittings still log. They do not pretend to move a percent until a target exists: hours, chapters, or milestones.
+
+The percent is a query over finished sittings. The client does not increment a stored score.
+
+```text
+focused minutes = sum of completed and closed sittings
+                  on this goal, inside the window,
+                  minus breaks, ignoring sub-minimum completes
+
+percent = min(100, focused / target)
 ```
 
-## Compile and run the project
+A task can belong to a goal, and its focused minutes roll up to that goal. A task with no goal is still a valid sitting. Day, week, and month are windows on the same records. A weekly target and a monthly target are the same goal measured Monday–Sunday and across the calendar month. Finishing "read chapter 3" today is enough to move "algorithms, 20 hours in March."
 
-```bash
-# development
-$ yarn run start
+## What the hall reads back
 
-# watch mode
-$ yarn run start:dev
+The dashboard is four reads of the log.
 
-# production mode
-$ yarn run start:prod
+- **Today.** Each sitting as one line.
+- **Goals.** Current targets with the percent and the raw fraction beside it (`6h 10m of 20h`).
+- **Plan.** Today's tasks, this week's target, and this month's target. An empty plan still returns the log and a way to start.
+- **Facts.** Observations once there are several finished sittings across several different days. Before that, the block is the log itself.
+
+Facts come from start time, duration, breaks, task, and goal. Each fact stores the window it came from and can be opened onto the sittings underneath. If the sittings do not support the sentence, the sentence is not returned. Facts describe the log: when longer sittings tend to start, how weekends compare with weekdays, typical length, where breaks fall, tasks they return to, how soon they sit again, and which goal is receiving the time. They do not grade the week.
+
+The end of a sitting returns four beats for the client to show: the work (task, focused time, breaks), the goal delta when the task had a goal (`6h 10m → 6h 50m`), the line already in today's log, and three equal doors (sit again, take a break, done for today). Zen and the quote attach to the sitting. They do not change the numbers.
+
+## How the pieces connect
+
+```text
+guest account (optional email claim)
+        |
+        v
+task  ----optional---->  goal (one unit, one target, one window)
+  |                         ^
+  v                         |
+sitting (start, checkpoints, breaks, end)
+  |
+  +--> today, this week, this month
+  +--> daily log
+  +--> facts, once the sample is large enough
+  +--> end beat: proof, delta, three doors
+
+zen mix and a quote attach to the sitting.
+They do not change the numbers.
 ```
 
-## Run tests
+## Run the API
+
+Node.js 20 or newer. The app is ESM and listens on `PORT` (3000 by default).
 
 ```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
+yarn install
+yarn start:dev
 ```
 
-## Deployment
+| Script | What it does |
+| --- | --- |
+| `yarn start` | Compile and run |
+| `yarn start:dev` | Run with reload |
+| `yarn start:prod` | Run the built app from `dist/` |
+| `yarn test` | Unit tests (Vitest) |
+| `yarn test:e2e` | End-to-end tests |
+| `yarn test:cov` | Coverage |
+| `yarn lint` | Lint `src/` and `test/` |
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Production traces, errors, logs, and metrics go to [NestJS Observe](https://observe.nestjs.com) once the app is linked. Until then it sends nothing. Link it with:
 
 ```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
+npx @nestjs/observe link
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Approve the code in the browser. The command writes `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` into `.env`. In production, set those two variables in the environment instead.
