@@ -35,7 +35,8 @@
     "pg": "8",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "typeorm": "1"
+    "typeorm": "1",
+    "zod": "^4"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",

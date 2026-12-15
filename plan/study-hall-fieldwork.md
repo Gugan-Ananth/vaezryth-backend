@@ -47,6 +47,18 @@ Record one row per incident. Keep participant language separate from interpretat
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | |
 
+## Companion and voice trial
+
+Run this separately from the comparison of a title against a note. During the two-week personal trial, try comparable tasks in Quiet, Companion and Conversational. If others volunteer, rotate the order. Keep spoken replies off for the first comparison.
+
+1. **Does the mascot help?** Compare Quiet and Companion with typing in both. Ask whether it felt supportive, distracting or like something that needed attention.
+2. **Does speaking help?** Keep the mascot in both conditions. Compare typing and tap-to-talk with the same Stop and Skip controls. Include a rushed stop, a private workspace, a shared space and an offline attempt. Let people skip freely.
+3. **Does the note earn its place?** On the next visit, ask what the person did first and whether the saved wording helped. Check specifically for missed negatives, misheard names and invented next steps.
+
+Record effort, time spent after Stop, skips, corrections and voluntary reuse. Ask whether anyone felt uncomfortable speaking or obliged to respond. Keep anonymous observations only. Do not collect recordings, exact notes or transcripts.
+
+If typing feels easier, keep voice optional. If people prefer speech but find the mascot distracting, test a microphone beside the plain field. If both feel like upkeep, keep one-tap Stop and revisit when the person wants to capture context. Pause any automatic summary that turns unfinished work into a claim of completion.
+
 ## Decide what to expand after the personal trial
 
 **Proposed gate.** If at least four of twelve independently describe losing their place or struggling to choose the next action, across at least two groups, test the idea below. Otherwise follow the most consequential repeated obstacle. If people knew exactly what to do but had no time, a better prompt solves little. If a companion mattered most, try paired study starts with existing friends. If understanding the material dominates, test a place to capture one unanswered question for a tutor.

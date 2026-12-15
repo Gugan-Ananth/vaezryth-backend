@@ -304,3 +304,16 @@ it('paginates sync changes without duplicating replayed operations or leaking an
   );
   await owner.get('/sync?after=-1').expect(400);
 });
+it('rejects voice drafts and device settings nested in a guest merge', async () => {
+  const guest = snapshot();
+  for (const payload of [
+    { ...guest, tasks: [{ ...guest.tasks[0], transcript: 'private draft' }] },
+    { ...guest, preferences: { ...guest.preferences, spokenReplies: true } },
+  ]) {
+    await owner
+      .post('/merges/preview', payload)
+      .expect(400)
+      .expect(errorCode('INVALID_INPUT'));
+  }
+  await owner.get('/tasks').expect(200, { items: [], nextCursor: null });
+});

@@ -10,7 +10,7 @@ This is the current product direction. The [build plan](study-hall-idea.md) sets
 
 The first screen has a large tap icon labelled **Start**. The drawer holds Log, Compliments, Account and Settings. No account prompt, graph or goal setup.
 
-Tap Start. The app asks **What are you working on?** Type “Probability” and press **Start working**. Enter submits on the web. Start recording time only when the person submits.
+In Quiet mode, tap Start. The app asks **What are you working on?** Type “Probability” and press **Start working**. Enter submits on the web. Start recording time only when the person submits.
 
 One short line appears briefly without blocking the controls. Rotate the wording and avoid repeating the last line. For example,
 
@@ -22,9 +22,29 @@ Use the second line only when the task actually involves questions. Generic enco
 
 During work, show the task, **Stop** and a quiet **Zen** control. No elapsed time, countdown, progress ring or milestone teaser. Switching apps never counts as evidence of distraction.
 
+### Talking to the mascot
+
+With **Companion** on, the mascot sits at a desk beside the usual controls. It gives a short text greeting and puts on headphones when work starts. Turning encouragement off also silences the greeting. It stays quiet until the person acts.
+
+In **Conversational**, tap **Talk** and say “I’m working on login today. I want to test expired tokens.” Tap **Done speaking**. The editable title might read “Login — test expired tokens”. Choose **Start working** to confirm. The microphone closes before work begins.
+
+Tap **Stop** to finish immediately. Choose **Leave a note** and tap **Talk** if there’s something to remember.
+
+> “Login works now. I still need to test what happens when a token expires.”
+
+The mascot offers one editable note.
+
+> Login works. Next, test an expired token.
+>
+> **Save & finish** · **Edit** · **Discard**
+
+Only after saving does it say “Saved for next time.” Spoken replies are optional. Never announce private notes automatically. On return, the same saved note appears beside **Continue** and **New task** if previews are enabled. Nothing needs to be repeated aloud.
+
+**When speech fails**, keep the typed draft intact and offer typing or another attempt. A partial transcription never submits itself. Ignore results that arrive after cancellation or belong to a different sitting. Respect the [prototype privacy rules](study-hall-idea.md#companion-and-voice-prototype).
+
 ### Stopping
 
-Tap **Stop**. End the sitting immediately, save it locally and stop Zen. Writing a note takes no recorded work time. Show a single optional field.
+Tap **Stop**. End the sitting immediately, save it locally and stop Zen. Speaking or typing a note takes no recorded work time. The person can leave immediately. **Leave a note** opens one optional field.
 
 > **Where did you leave off?**
 >
@@ -32,7 +52,7 @@ Tap **Stop**. End the sitting immediately, save it locally and stop Zen. Writing
 >
 > **Save & finish** · **Skip**
 
-Finish ends this visit. The task remains available. If the bus arrives and the person closes the app before writing anything, the sitting is already safe. Keep an unfinished draft locally for editing from the log. Show only saved notes on Home.
+Finish ends this visit. The task remains available. If the bus arrives and the person closes the app before writing anything, the sitting is already safe. Keep an unfinished typed draft locally for editing from the log. Discard unconfirmed voice input on dismissal. Show only saved notes on Home.
 
 ### A month later
 

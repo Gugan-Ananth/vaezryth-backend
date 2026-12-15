@@ -5,10 +5,13 @@ Run `yarn test:contracts` for the proposed HTTP behavior in [API stubs](../../pl
 | Suite | What it checks |
 | --- | --- |
 | `yarn test` | Existing unit tests and a comparison of the route matrix against every documented HTTP method and path |
-| `yarn test:e2e` | Live Nest root route, malformed input, missing routes and log privacy |
+| `yarn test:e2e` | Live Nest root route, malformed input, missing routes, log privacy and a test-only voice validation controller |
 | `access.contract.ts` | Missing and invalid credentials for every linked HTTP operation |
 | `work.contract.ts` | Task lifecycle, ownership, time arithmetic, notes, conflict handling, takeover, recovery and pagination |
 | `features.contract.ts` | Identity, settings, insights, Zen, awards, merging and sync |
+| `voice.contract.ts` | Reviewed text, late retries, invalid speech payloads and device-only settings |
+
+Run `yarn test requests.spec.ts` and `yarn test:e2e voice-input` to verify the request schemas and the real Nest pipe independently of unfinished routes. The probe only echoes validated fields. It has no storage or authentication and is never registered in production. Microphone permissions, transcription quality, spoken replies and discarding late speech callbacks require device tests.
 
 ## Bringing a route online
 

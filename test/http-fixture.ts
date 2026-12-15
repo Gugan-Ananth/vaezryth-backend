@@ -1,3 +1,4 @@
+import type { Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -9,7 +10,7 @@ import { DatabaseModule } from '../src/database/database.module.js';
 import { flushRequestLogs } from '../src/logging/request-log.writer.js';
 
 // Use the actual Nest router and middleware. Never connect to a developer's DB.
-export async function createHttpFixture() {
+export async function createHttpFixture(controllers: Type[] = []) {
   const logDir = await mkdtemp(join(tmpdir(), 'vaezryth-http-'));
   const previous = process.env.REQUEST_LOG_DIR;
   process.env.REQUEST_LOG_DIR = logDir;
@@ -20,7 +21,10 @@ export async function createHttpFixture() {
     await rm(logDir, { recursive: true, force: true });
   }
   try {
-    const module = await Test.createTestingModule({ imports: [AppModule] })
+    const module = await Test.createTestingModule({
+      imports: [AppModule],
+      controllers,
+    })
       .overrideModule(DatabaseModule)
       .useModule(class NoDatabaseModule {})
       .compile();

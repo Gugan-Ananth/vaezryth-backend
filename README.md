@@ -1,10 +1,8 @@
 # Vaezryth
 
-Vaezryth is the NestJS backend for Study Hall. Study Hall is a quiet place to sit down, name the work, start a clock, and leave with an honest record of the day. The phone holds the timer. Vaezryth holds the story, so the log still exists after the app is killed, the battery dies, or the person opens another device.
+Vaezryth is the NestJS backend for Study Hall. The [current build plan](plan/study-hall-idea.md) starts with a quiet, offline task timer and an optional note for next time. The [companion prototype](plan/study-hall-experience.md#talking-to-the-mascot) adds an optional animated study partner and tap-to-talk input. Only text the person confirms is eligible for sync.
 
-Someone opens the hall, types a task or picks a recent one, and starts. The clock is wall time from that moment, with breaks taken out. They work, pause if they want, and mark the task complete or stop. The end of the sitting shows how long they sat, how far a goal moved, and the line written into today. They can sit again, take a break, or leave. Goals, the week, the month, and later facts live on the dashboard. They are optional before the first sitting.
-
-The hall stays small on purpose. There is no profile, no inbox, no characters, and no voice. The app does not watch other apps, lock the phone, or invent progress. Rest is a logged state. A percent moves only when focused time or a finished task lands on a goal the person chose.
+The service overview below describes the earlier design. See the [API stubs](plan/api-stubs.md) for the current scope.
 
 ## What this service owns
 

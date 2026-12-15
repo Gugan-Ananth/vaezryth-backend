@@ -2,7 +2,7 @@
 
 [Build plan](study-hall-idea.md) · [Data model](database-schema.md) · [Previous contracts](archive/api-stubs.md)
 
-**Design only.** The first release runs on one device. Use the commands and results below against durable local storage with no mandatory API call, registration or token. The HTTP paths under `/api/v1` describe the corresponding operations for linked devices later. No live routes are implied.
+**Route design.** The first release runs on one device. Use the commands and results below against durable local storage with no mandatory API call, registration or token. The HTTP paths under `/api/v1` describe the corresponding operations for linked devices later. The [request schemas](../src/study-hall/requests.ts) and Nest validation pipe are implemented. The Study Hall routes themselves are still planned.
 
 ## Common contract
 
@@ -11,6 +11,23 @@
 - IDs are UUIDs generated once before local writes. Timestamps are ISO 8601 UTC with millisecond precision. Durations are nonnegative integer milliseconds. Display dates in the sitting's original IANA zone. Trim titles to 1–200 characters and notes to 1–2,000 characters. Reject invalid or unknown fields. Only explicitly nullable fields accept null.
 - Clock commands use `eventId`, `sequence` and `occurredAt`. Sequence starts at 1 per sitting and must equal `clockVersion + 1` thereafter. Other writes use `mutationId` and, for mutable resources, `expectedVersion`. Check the operation ID before checking the version. Same ID and payload acknowledge the original applied version without changing state. Different payload under the same ID returns `409 ID_REUSED`. Ignore older response versions on the client.
 - Save offline operations and their local effects atomically. On linked devices replay the original requests in order, including IDs and device timestamps. Keep unsent changes until acknowledged. Never treat receipt time as work time or replace an offline edit silently.
+
+### Companion and voice
+
+Quiet, Companion and Conversational use identical requests. The [voice prototype](study-hall-idea.md#companion-and-voice-prototype) processes speech on the device. There is no backend speech or chat operation. The server cannot infer consent or distinguish dictated text from typed text. The client must show the editable result and wait for explicit confirmation before creating or queuing a write.
+
+| Client action | Contract |
+| --- | --- |
+| Tap Talk, dictate or edit | Local only. Keep typed drafts separate from speech. No session or mutation ID is consumed by transcription. |
+| Confirm Start working | Send only the normal Start fields. For “I’m working on login today”, the reviewed `title` could be “Verify login”. Set `occurredAt` at confirmation. |
+| Stop | Record Stop immediately, before asking for speech. Send only `eventId`, `sequence` and `occurredAt`. A 19:20 stop stays 19:20 even if review takes until 19:23. |
+| Save & finish | Use the original ended sitting ID and reviewed `note`. For example, “Login works. Expired tokens still need testing.” Keep the original mutation ID and version on retry. Do not mark work complete based on speech. |
+| Skip, cancel, background, deny microphone access or fail recognition | Discard unconfirmed speech and ignore late callbacks. Keep the existing typed draft, saved record and timer state. Do not send a note write. Only an explicit clear sends `note: null`. |
+| Change mode or toggle spoken replies | Keep these settings and microphone permission on this device. Use `encouragement` and `notePreviews` as before. Never speak private notes automatically. |
+
+Strict JSON objects reject extra fields such as `audio`, `transcript`, `summary`, `inputMode` and `spokenReplies` with `400 INVALID_INPUT` after authentication. Do not echo rejected data or store it in logs. Only approved text follows normal offline replay and sync. Apply the same rules to nested merge data. Use `syncedPreferences` for snapshot settings. No voice fields appear in Home, Log, sync or compliments.
+
+For Nest handlers bind `startTask`, `continueTask`, `stopSitting`, `saveNote` and `updatePreferences` via `@Body({ schema })`. These schemas validate request shape. Ownership, clock order, version conflicts and idempotency still require service checks. Length limits count Unicode code points after trimming.
 
 ## First release
 
