@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { AppModule } from '../app.module.js';
+import { DatabaseModule } from '../database/database.module.js';
 import { RequestLogMiddleware } from './request-log.middleware.js';
 import { flushRequestLogs, requestLogPaths } from './request-log.writer.js';
 
@@ -40,7 +41,7 @@ class ProbeController {
     return { hello: 'world' };
   }
 
-  @Post('echo')
+  @Post(['echo', 'api/v1/echo'])
   echo(@Body() body: Record<string, unknown>): { received: Record<string, unknown> } {
     return { received: body };
   }
@@ -97,7 +98,10 @@ describe('RequestLogMiddleware', () => {
   async function boot(root: typeof ProbeModule | typeof AppModule): Promise<void> {
     const moduleRef = await Test.createTestingModule({
       imports: [root],
-    }).compile();
+    })
+      .overrideModule(DatabaseModule)
+      .useModule(class NoDatabaseModule {})
+      .compile();
     app = moduleRef.createNestApplication();
     await app.init();
   }
@@ -117,7 +121,7 @@ describe('RequestLogMiddleware', () => {
 
     expect(text).toContain('Method: GET');
     expect(text).toContain('URL: /ok?day=2026-12-04');
-    expect(text).toContain('Request payload:\n(none)');
+    expect(text).toContain('Request payload: (none)');
     expect(text).toContain('Status: 200');
     expect(text).toContain('"hello": "world"');
     expect(text).toContain('Method: POST');
@@ -160,6 +164,20 @@ describe('RequestLogMiddleware', () => {
     expect(requestsLog).toContain('Status: 200');
     expect(requestsLog).toContain('Status: 400');
     expect(requestsLog).toContain('Status: 500');
+  });
+
+  it('keeps Study Hall request and response bodies out of logs', async () => {
+    await boot(ProbeModule);
+    const body = { note: 'private-note-marker', title: 'private-title-marker' };
+    await request(app!.getHttpServer())
+      .post('/api/v1/echo?search=private-query-marker')
+      .send(body)
+      .expect(201, { received: body });
+    await flushRequestLogs();
+    const log = await readFile(requestLogPaths(logDir!).requests, 'utf8');
+    expect(log).toContain('URL: /api/v1/echo');
+    expect(log).toContain('Status: 201');
+    expect(log).not.toContain('private-');
   });
 
   it('logs the running app through AppModule', async () => {

@@ -1,260 +1,85 @@
-# Study hall
+# Study Hall | Build plan
 
-**Verdict: this is a good product once the extras are gone.** Someone sits down, names the work, starts, and leaves with an honest record that moves a goal. That loop is clear, repeatable, and worth building.
+**Build the smallest version we can use every day.** Start a real task, put the phone away, and leave a short note that makes the next visit easier. The first test is whether we choose to open it again when we have work to do.
 
-The cuts make it better. The app does not watch which other apps were opened. It has no characters and no voice agent. It also does not host email, punish rest, or invent progress. What remains is a quiet hall: a two-step account, a real clock, a goal with a real unit, a daily log, a few facts, a quote, and an optional music mix.
+This plan sets the build order. See the [walkthrough](study-hall-experience.md) for screen copy and examples. The [original plan](study-hall-original.md) preserves earlier decisions and alternatives.
 
-| Lens | Score | Why |
+## First release · One person, one device
+
+Start with a guest on one device. Make the whole loop usable without an account, a target or a network connection. Keep the first release small enough to try on this project while we build it.
+
+| Moment | What the person sees | What the app saves |
 | --- | --- | --- |
-| Core loop (sit, work, finish, see it count) | 9 / 10 | One action, one clock, one visible result |
-| Fit for people who cannot start | 9 / 10 | The door is a task and a start button |
-| Tone | 8 / 10 | Facts and proof, with no mascot to disappoint |
-| Chance of shipping this scope well | 8 / 10 | One system, a small event log, views on top |
+| First open | One large tap icon labelled **Start**. Log and settings live in the drawer. | No profile or onboarding answers. |
+| Start | “What are you working on?” Enter a task or pick a recent one. **Start working** begins the session. | A stable task ID and a new sitting ID with its start time. |
+| Work | Brief, varied encouragement, then the task name and **Stop**. No clock, countdown, progress bar or forced break. | Sparse checkpoints while the app can run. No app-switch or screen activity history. |
+| Stop | “Where did you leave off?” with **Save & finish** and **Skip**. Both let the person leave immediately. | Stop and save the sitting before asking for a note. Time spent typing never counts. |
+| Return | The latest task and its saved note, with **Continue** and **New task**. The same screen works after a day or six months. | Continue creates a fresh sitting on the same task. New task leaves all earlier entries intact. |
+| Look back | A call-style **Log**, newest first, grouped by local day. Tap a row to see details, edit a note, correct the time or start that task again. | One row per sitting with task, start, end, recorded duration and optional note. |
 
-A plain timer will not stand out. This can, if the log is true and the end of a sitting shows the goal actually move.
+Encouragement can be turned off. Avoid a repeated line on consecutive starts. Never delay work for a message. No streaks, leaderboards, guilt prompts, app blocking or compulsory check-ins.
 
-## The loop
+### What to build first
 
-1. Open the app. A guest seat already exists, or they claim it with an email in two steps.
-2. Type a task or pick one they have done before.
-3. Start. The clock is the wall time from that moment.
-4. Work. Break if they want. Stop if they want. Zen audio if they want it.
-5. Mark the task complete.
-6. See the proof: how long they sat, how far the goal moved, and the line written into today.
-7. Sit again, take a break, or leave. All three are normal.
+1. **Start and stop locally.** Create a guest identity silently. Persist the start before showing the active screen. A double tap or retry must leave one sitting. Stop works offline and ends the sitting without marking the whole task complete.
+2. **Save the next step.** Attach a note to the ended sitting. Keep unfinished drafts local. Only a saved note appears on Home. A skipped or cleared note shows the task title alone. Earlier notes remain in the log.
+3. **Make returning reliable.** Restore an open sitting before offering Continue. Otherwise show the most recently ended sitting. Editing an old note must never move it to the top. Let people dismiss the card or hide note previews.
+4. **Make the log trustworthy.** Show recorded time, allow corrections and handle interrupted sessions. Keep task titles and notes out of telemetry. Explain that a device-only guest can lose history after clearing storage.
 
-Goals, the week, the month, and insights live on the dashboard. They are why someone comes back tomorrow. They are not required before the first sitting.
+### Acceptance checks
 
-## Out of the product
+- [ ] Start “Study Hall backend” without signing in. Lock the phone, use another app and return. There is still only one active sitting, with no visible timer.
+- [ ] Start at 19:00, stop at 19:20 and finish typing at 19:23. The log records 20 minutes. Closing the app at the note prompt also preserves those 20 minutes.
+- [ ] Save “Next, test what happens if Stop is tapped twice.” Reopen after a simulated month. Continue takes one tap and creates a second sitting under the same task.
+- [ ] Skip the second note. Home shows the task alone. The original instruction remains on the first log row. Starting another task never overwrites either row.
+- [ ] Simulate a dead battery after a 19:20 checkpoint. On reopening the next morning, show “Saved through 19:20” with an option to correct it. Never add the overnight gap automatically.
+- [ ] Save a note offline, reopen, edit it and reconnect. The latest saved text survives and the sitting appears once.
 
-These are decisions, not a backlog.
+## First personal trial
 
-- **No app-switch tracking.** The app does not detect, name, time, or nudge other apps. It does not ask for usage access, an accessibility service, or an overlay. Leaving for another app is the user's business.
-- **No app lock.** The phone's own Focus or Do Not Disturb settings are enough for people who want one.
-- **No characters, companions, or voice agents.** The end of a task is the numbers and a line in the log. A quote can sit on that screen. Nothing talks.
-- **No inbox.** The app does not create or host email accounts.
-- **No profile.** No name, birthday, photo, or goal questionnaire at signup.
-- **No streak that breaks, no coins, no random progress.** Rest is a logged state. The percent moves only when focused time or finished tasks land on a goal.
+Use Study Hall on the backend itself for two weeks. Keep listening to music as usual. Try a second activity, such as studying a chapter, to see whether switching tasks is easy. Include ordinary interruptions and days when the app gets forgotten.
 
-## Account
+At the end of the trial, review a few real examples. Which note changed what you did first? When did you skip writing one? Did you ever avoid opening the app because recording felt like work? Compare with leaving a sticky note or using your usual editor.
 
-Two steps is the maximum, and the common path is shorter.
+**The useful outcome is getting back to the work more easily.** Treat a forgotten timer during a productive day as evidence about the tool. Hours recorded, daily opens and badges earned cannot establish that it helped.
 
-**Start working.** One tap creates a guest account tied to an opaque id. No form. They can sit immediately.
+## Next releases
 
-**Keep this seat.** Only when they want another device: enter an email, enter the code. That is the two-step path. A throwaway address is fine. A password is unnecessary. A recovery code is shown once so a guest can reclaim the seat without email.
+### Account linking and sync
 
-The account exists so the log survives a reinstall. Signup never asks what they want to become.
+Keep **Link this device** and **Sign in** inside the drawer. Preserve guest history when linking. Preview any merge with an existing account and ask before combining records. Sync tasks, notes, corrected history, preferences and earned cards between the web and mobile app.
 
-## The clock
+Opening a second device must never silently close the first sitting. Show the active task and allow explicit takeover or Stop. Test offline conflicts, repeated requests and recovery before promising reinstall protection. Decide between the original email-code flow and the password-based API draft before implementing sign-in.
 
-A sitting is a start and an end. The on-screen timer is `now - started_at - breaks`. It is arithmetic. It does not need a wakelock, a poll loop, GPS, or an open socket.
+### Zen
 
-Battery promise: while someone works with zen off, the app adds almost nothing. The screen uses whatever the phone was already going to use. "Keep the screen on" is a separate switch, off by default.
+Add optional music and ambient sound during work. Default off. Play, change or stop audio without changing the sitting. Stop playback when the sitting ends. Remember the selection without autoplaying on another device. Leave other music apps alone when Zen is off. Start with simple playback and defer uploads, direct links and playlists until needed.
 
-Zen is the one ongoing cost, and only while a mix is playing.
+### Insights and compliments
 
-Writes are few:
+Keep **Insights** off by default inside Log. Start with time by task and sessions by day. Make each total traceable to its entries. A blank day only means nothing was recorded.
 
-- `start` when they sit
-- a checkpoint every several minutes while the process is actually alive, so a kill has a last honest moment
-- `break_start` and `break_end`
-- `complete` or `stop`
-- `reconcile` when the app next opens and finds a sitting that never ended
+At **50 and 100 cumulative recorded hours** across tasks, offer a private collectible compliment using a true detail from the log. Show it after the note or save it quietly in **Compliments**. Never use note text, imply mastery or show a countdown to the next card. Let people disable cards. Award each threshold once across retries, corrections and account merges. See the [examples](study-hall-experience.md#compliments-worth-keeping).
 
-Checkpoints are durability. They are not a behavior report. The user never sees "you left the app at 14:02 for another app." They may see "this sitting ended at 14:02, when the app closed."
+Keep goals, weekly targets, advanced pattern analysis and quote feeds outside the current build. Revisit a feature when someone can describe the decision it would help them make.
 
-### When the app closes
+## Backend decisions before implementation
 
-Closing, crashing, and a dead battery are normal. Switching apps is not something we record.
+The [API](api-stubs.md) and [schema](database-schema.md) describe the current contracts. Implement the first four locally before adding sync. The [diagram](database-digram.pdf) shows the archived model.
 
-- If they leave and the process is still there when they return, the sitting is still open. Wall time kept running, breaks excluded. We store no "away" interval and no other-app name.
-- If the process dies, the next open closes the sitting at the last checkpoint. Overnight gaps are not focus. A sitting still open after a long gap, or past a hard cap (a few hours, never into the next day), ends at that last saved moment with reason `closed`.
-- One quiet repair line is enough: "Ended at 14:02, when the app closed." No guilt, no question about what they did instead. If the checkpoint is only a minute or two old, also offer "Still working."
-- The phone keeps the events until the network is back. The server merges by session id. It does not invent minutes.
-- One open sitting per account. Starting on another device closes the previous one at its last checkpoint.
-- A complete under a few seconds stays in the log and does not move the goal.
-- A client clock that jumps far backward or forward is repaired with server receipt time. Store both.
+| Contract | Required behavior |
+| --- | --- |
+| Start and stop | Preserve client-generated IDs across offline retries. Stop returns the sitting ID. Continue starts a new sitting. Resume only ends a break inside an existing one. |
+| Notes | Save, update or clear a sitting's note independently of Stop. A delayed retry must not overwrite a newer edit. |
+| Home and log | Return the active sitting or latest ended sitting with its own note. Support history across dates and corrections without changing the original task identity. |
+| Time and recovery | Derive durations from timestamps, excluding recorded breaks. Include deliberately stopped time. Keep corrections replayable and count each interval once. A checkpoint establishes the last save, never proof of attention. |
+| Later sync | Keep one active sitting per linked account. Resolve conflicting offline records explicitly. Reuse the corrected log for insights and awards. |
 
-End reasons: `completed`, `stopped`, `closed`. A break is inside a sitting, not an end.
+## Learning from other people
 
-Worked example. They start algorithms at 19:00. A checkpoint lands at 19:20. The phone dies at 19:24. Next morning the sitting is `closed` at 19:20. The goal receives 20 minutes. The missing four minutes are dropped on purpose.
+Personal usefulness is enough reason to start. Broader usefulness is still an open question. The [research](study-hall-validation.md) covers experiences with existing tools. Two public discussions ask different questions.
 
-## Goals and the percent
+- [r/ProductivityApps](https://www.reddit.com/r/ProductivityApps/comments/1ykr41s/when_you_come_back_to_a_halffinished_project/) asks how people currently find their place.
+- [r/Lightbulb](https://www.reddit.com/r/Lightbulb/comments/1ykr7h8/would_a_study_timer_that_hides_the_clock_and/) asks whether a hidden clock and return note would be worth a separate app.
 
-The percent needs a unit the user chose.
-
-- **Minutes.** "20 hours on algorithms this month." A 40-minute sitting moves it by 40 minutes.
-- **Tasks.** "12 chapters." Completing the task counts as one, whatever the duration was.
-- **Milestones.** A short list they wrote. Checking one moves the bar by one.
-
-"Become better at math" cannot honestly become 21%. If they want that aim, they attach a target to it: hours, chapters, or milestones. Until a target exists, sittings still log. They just do not pretend to move a percent.
-
-The percent is a query over finished sittings. The client does not increment a stored score. Same log, same number, on every device.
-
-```text
-focused minutes = sum of completed and closed sittings
-                  on this goal, inside the window,
-                  minus breaks, ignoring sub-minimum completes
-
-percent = min(100, focused / target)
-```
-
-A task can belong to a goal. Its focused minutes roll up to that goal. A task with no goal is still a valid sitting. The hall works before any goal exists.
-
-Day, week, and month are windows on the same records.
-
-- A **goal** is the aim, one unit, one target, and the window that target covers.
-- A **daily task** is a piece small enough to start today. It points at a goal when they have one.
-- A **weekly target** and a **monthly target** are the same goal measured Monday–Sunday and across the calendar month.
-
-They are not three planners. Creating "read chapter 3" today and finishing it is enough to move "algorithms, 20 hours in March."
-
-## Dashboard
-
-The dashboard reads the log. It has four blocks.
-
-**Today.** Each sitting as one line: task, start, end, focused time, breaks, reason. This is the source the user can check a fact against.
-
-**Goals.** Current targets with the percent and the raw fraction beside it (`6h 10m of 20h`, not a naked 31%).
-
-**Plan.** Today's tasks, this week's target, this month's target. Adding them is optional. An empty plan still shows the log and a way to start.
-
-**Facts.** Observations from the log, once there is enough of it. Before that, this block is the log itself: "Two sittings today."
-
-Nothing on the dashboard is a grade.
-
-## Facts
-
-Wait for a real sample: several finished sittings across several different days. Then generate facts from start time, duration, breaks, task, and goal. There is no app-usage signal to use, and there should not be.
-
-Worth saying:
-
-- When longer sittings tend to start
-- How weekends compare with weekdays
-- Typical length, and where breaks tend to fall
-- Tasks they return to
-- How soon they sit again after a finish
-- Which goal is actually receiving the time
-
-How they should sound:
-
-- "Most of your long sittings start after 8pm."
-- "Sundays are when you stay. Tuesdays are when you sit briefly."
-- "Four sittings this week, three of them on the same task."
-- "Breaks tend to land around the 25-minute mark."
-
-Leave these out:
-
-- "You failed your week."
-- "You were less productive."
-- "You should study in the morning."
-- Anything about a broken streak.
-
-Each fact stores the window it came from and can be opened onto the sittings underneath. If the sittings do not support the sentence, the sentence does not ship.
-
-## Zen
-
-Zen is a mix they shape while they work: a few original layers (rain, room tone, noise, a soft pad), each with its own volume, plus audio they import themselves. The mix is saved on the account.
-
-It plays during a sitting, and during a break only if they leave it on. It stops when the sitting ends. It is silent by default, so the first version of the hall is useful with the speakers off.
-
-No commercial catalog and no streaming-service mixer. Those bring license rules and a player we do not control. Imported files stay on the device. The server stores the mix levels and the names of the built-in layers, not the user's audio.
-
-This is the battery tradeoff we accept, because they turned it on.
-
-## Quotes
-
-One short line on the end screen, under the numbers, easy to ignore. A second line can appear when a sitting starts. There is no quote feed, no daily digest to scroll, and no agent writing one to fit the mood. Scrolling quotes would become a way to avoid the work.
-
-The line is atmosphere. The proof is the clock and the goal.
-
-## The end beat
-
-Completing a task should feel finished, and it should make the next start obvious. Four beats, a few seconds:
-
-1. **The work.** Task name, focused time, breaks.
-2. **The goal.** Only the change: `6h 10m → 6h 50m`, or `18% → 21%`, with the fraction still visible. If the task had no goal, skip this beat rather than invent one.
-3. **The day.** The line is already in today's log.
-4. **Three doors, same weight.** Sit again. Take a break. Done for today.
-
-Then stop. The next sitting is attractive because the last one closed cleanly and the target is closer. That is the cycle: sit, see proof, watch the goal move, recognize the day, sit again with less effort.
-
-What keeps the cycle going:
-
-- The hundredth start is still one tap on a recent task.
-- A break does not reset anything.
-- Early days show the log, not a fabricated insight.
-- The percent never moves unless the log did.
-
-## How the pieces connect
-
-```text
-guest account (optional email claim)
-        |
-        v
-task  ----optional---->  goal (one unit, one target, one window)
-  |                         ^
-  v                         |
-sitting (start, checkpoints, breaks, end)
-  |
-  +--> today, this week, this month
-  +--> daily log
-  +--> facts, once the sample is large enough
-  +--> end beat: proof, delta, three doors
-
-zen mix and a quote attach to the sitting.
-They do not change the numbers.
-```
-
-## What to build
-
-**First, the hall**
-
-- Guest start in one tap. Email claim in two steps. Recovery code. No profile.
-- Type a task or pick a recent one. Start, break, stop, complete.
-- Timestamped sitting with sparse checkpoints. Survive kill, reboot, and offline.
-- Closed-app repair at the last checkpoint. No switch tracking.
-- One goal in minutes or tasks. Percent computed from the log.
-- Today view.
-- End beat with the delta and three doors.
-- Screen-on switch, off by default.
-
-**Next, the pattern**
-
-- Week and month windows on the same goals.
-- Daily tasks that roll into a goal.
-- Facts with a minimum sample and a link to the sittings.
-- One quote on start, one on the end screen.
-
-**Then, the room**
-
-- Built-in layers, per-layer volume, saved mix.
-- Import the user's own audio onto the device.
-- Mix plays only while they have asked it to, and stops at the end of the sitting.
-
-## Backend
-
-This repo keeps the story reconstructable after the phone dies.
-
-**Account.** Opaque user id, guest flag, optional verified email, recovery code. Nothing else required.
-
-**Sitting events, append-only.** `start`, `checkpoint`, `break_start`, `break_end`, `complete`, `stop`, `reconcile`. No background event, no foreground event, no other-app field.
-
-**Sitting row, folded from events.** `started_at`, `last_seen_at`, `ended_at`, `end_reason`, focused time, break time. No away time.
-
-**Tasks and goals.** Small records. A task may point at a goal. Progress is a query, not a counter the client sends.
-
-**Log and facts.** Derived. Replaying the events produces the same lines and the same sentences.
-
-**Clocks.** Keep client time and server receipt time. Repair impossible jumps.
-
-**Rule.** One open sitting per user.
-
-Zen settings are a small preference document (layer, volume). Quote shown is a content id on the end event if we need to avoid repeating the same line twice in a row. Neither belongs in the progress math.
-
-## Bottom line
-
-The idea is good because the hall is easy to enter, the clock tells the truth, and a finished sitting moves a goal the user can verify. Dropping app-switch tracking, characters, and voice leaves that idea intact and makes it shippable.
-
-Build the hall. Keep the log dull and correct. Let the dashboard, the facts, and the mix read from it.
+Use replies to find concrete examples and objections. Follow the [fieldwork guide](study-hall-fieldwork.md) to compare the person's usual routine, a task title alone and a title with a note. If a title alone works just as well, simplify. If a note helps but opening the app gets in the way, test a quicker way to reach it before adding more features.

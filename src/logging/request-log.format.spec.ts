@@ -52,7 +52,7 @@ describe('formatRequestLog', () => {
     });
 
     expect(`${first}${second}`).toContain('Hello World!\n\n--------------------------------------------------------------------------------');
-    expect(first).toContain('Request payload:\n(none)');
+    expect(first).toContain('Request payload: (none)');
   });
 
   it('hides secrets in the payload and the response', () => {

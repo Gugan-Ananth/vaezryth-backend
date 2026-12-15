@@ -18,7 +18,7 @@ The client sends a small set of sitting events. Vaezryth appends them, folds the
 | Task | A piece of work small enough to start today. It may point at a goal |
 | Goal | One aim, one unit, one target, and the window that target covers |
 | Daily log, week, month, facts | Queries over the same sittings. The client does not send a score |
-| Zen mix | Layer names and volumes for the built-in mix. Imported audio stays on the device |
+| Zen | Nature layers, account uploads, direct audio links, and playlists. Playback is not part of the sitting |
 | Quote | A content id on the end event, so the same line is not shown twice in a row |
 
 A sitting ends as `completed`, `stopped`, or `closed`. A break sits inside a sitting. It is not an end.
@@ -64,7 +64,7 @@ focused minutes = sum of completed and closed sittings
 percent = min(100, focused / target)
 ```
 
-A task can belong to a goal, and its focused minutes roll up to that goal. A task with no goal is still a valid sitting. Day, week, and month are windows on the same records. A weekly target and a monthly target are the same goal measured Monday–Sunday and across the calendar month. Finishing "read chapter 3" today is enough to move "algorithms, 20 hours in March."
+A task can belong to a goal, and its focused minutes roll up to that goal. A task with no goal is still a valid sitting. Day, week, and month are windows on the same records. A weekly target and a monthly target are the same goal measured Mondayâ€“Sunday and across the calendar month. Finishing "read chapter 3" today is enough to move "algorithms, 20 hours in March."
 
 ## What the hall reads back
 
@@ -77,7 +77,7 @@ The dashboard is four reads of the log.
 
 Facts come from start time, duration, breaks, task, and goal. Each fact stores the window it came from and can be opened onto the sittings underneath. If the sittings do not support the sentence, the sentence is not returned. Facts describe the log: when longer sittings tend to start, how weekends compare with weekdays, typical length, where breaks fall, tasks they return to, how soon they sit again, and which goal is receiving the time. They do not grade the week.
 
-The end of a sitting returns four beats for the client to show: the work (task, focused time, breaks), the goal delta when the task had a goal (`6h 10m → 6h 50m`), the line already in today's log, and three equal doors (sit again, take a break, done for today). Zen and the quote attach to the sitting. They do not change the numbers.
+The end of a sitting returns four beats for the client to show: the work (task, focused time, breaks), the goal delta when the task had a goal (`6h 10m â†’ 6h 50m`), the line already in today's log, and three equal doors (sit again, take a break, done for today). Zen and the quote attach to the sitting. They do not change the numbers.
 
 ## How the pieces connect
 
@@ -101,15 +101,31 @@ They do not change the numbers.
 
 ## Run the API
 
-Node.js 20 or newer. The app is ESM and listens on `PORT` (3000 by default).
+Use Node.js 22.13+ or a recent Node.js 24/26 release, Yarn Classic and PostgreSQL. From the project root run `yarn install`. Copy `.env.example` to `.env` once and set `DB_PASSWORD`. Keep the quotes around passwords containing spaces or `#`. Existing environment variables take precedence.
+
+The template uses `127.0.0.1:5432`, database `vaezryth` and login role `vaezryth`. Create an empty database owned by that role in pgAdmin, or run the following in psql as a PostgreSQL administrator. Enter the same password at the prompt.
+
+```sql
+CREATE ROLE vaezryth LOGIN;
+\password vaezryth
+CREATE DATABASE vaezryth OWNER vaezryth;
+```
+
+For an existing role or a different database name, adjust `DB_USER` and `DB_NAME` to match. The role needs permission to create objects in the database's public schema. Use a dedicated development database.
 
 ```bash
-yarn install
+yarn db:migrate
+yarn db:status
 yarn start:dev
 ```
 
+The API listens on `PORT` (default 3000). Nest and the migration CLI share the same connection settings. Startup checks the connection and leaves schema changes to the migration commands. The initial migration creates users, preferences, tasks, sittings and sitting events. Accounts and sync are deferred. Migration commands compile the project first. Run them before starting watch mode.
+
 | Script | What it does |
 | --- | --- |
+| `yarn db:migrate` | Apply pending migrations |
+| `yarn db:status` | List migrations and their applied status |
+| `yarn db:revert` | Undo the last migration. Reverting the initial migration drops all five tables and their data. |
 | `yarn start` | Compile and run |
 | `yarn start:dev` | Run with reload |
 | `yarn start:prod` | Run the built app from `dist/` |

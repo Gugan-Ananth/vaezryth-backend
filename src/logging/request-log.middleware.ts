@@ -13,10 +13,14 @@ export function resolveLogDirectory(): string {
 @Injectable()
 export class RequestLogMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {
+    // Study Hall payloads can contain private notes, titles and credentials.
+    const url = req.originalUrl || req.url;
+    const path = url.split('?')[0];
+    const privateApi = /^\/api\/v1(?:\/|$)/i.test(path);
     let responseBody: unknown;
     let captured = false;
     const capture = (body: unknown) => {
-      if (!captured) {
+      if (!privateApi && !captured) {
         responseBody = body;
         captured = true;
       }
@@ -39,10 +43,10 @@ export class RequestLogMiddleware implements NestMiddleware {
       const text = formatRequestLog({
         at: new Date(),
         method: req.method,
-        url: req.originalUrl || req.url,
-        payload: req.body,
+        url: privateApi ? path : url,
+        payload: privateApi ? '[redacted]' : req.body,
         statusCode: res.statusCode,
-        response: responseBody,
+        response: privateApi ? '[redacted]' : responseBody,
       });
       const paths = requestLogPaths(resolveLogDirectory());
       enqueueLogWrite(paths.requests, text);

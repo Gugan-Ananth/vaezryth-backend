@@ -1,39 +1,54 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
-import { flushRequestLogs } from './../src/logging/request-log.writer.js';
+import { flushRequestLogs } from '../src/logging/request-log.writer.js';
+
+import { createHttpFixture } from './http-fixture.js';
 
 describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
-  let logDir: string;
-
-  beforeEach(async () => {
-    logDir = await mkdtemp(join(tmpdir(), 'vaezryth-e2e-logs-'));
-    process.env.REQUEST_LOG_DIR = logDir;
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+  let fixture: Awaited<ReturnType<typeof createHttpFixture>>;
+  beforeAll(async () => {
+    fixture = await createHttpFixture();
+  });
+  afterAll(async () => {
+    await fixture?.close();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  it.each(['/', '/?task=ignored'])(
+    'GET %s returns the plain text greeting',
+    async (path) => {
+      await fixture.http.get(path).expect(200).expect('Hello World!');
+    },
+  );
+
+  it('HEAD / returns headers without a body', async () => {
+    const response = await fixture.http.head('/').expect(200);
+    expect(response.text).toBeUndefined();
   });
 
-  afterEach(async () => {
-    await app.close();
+  it.each(['post', 'put', 'patch', 'delete'] as const)(
+    'rejects %s on the read-only root',
+    async (method) => {
+      await fixture.http[method]('/').expect(404);
+    },
+  );
+
+  it('rejects malformed JSON', async () => {
+    await fixture.http.post('/').type('json').send('{').expect(400);
+  });
+
+  it('does not answer an unknown API route with the greeting', async () => {
+    await fixture.http.get('/api/v1/unknown-endpoint').expect(404);
+  });
+  it('keeps private payload fields and credentials out of both request logs', async () => {
+    await fixture.http
+      .post('/api/v1/tasks/start')
+      .set('Authorization', 'Bearer private-session-marker')
+      .send({ title: 'private-title-marker', note: 'private-note-marker' });
     await flushRequestLogs();
-    delete process.env.REQUEST_LOG_DIR;
-    await rm(logDir, { recursive: true, force: true });
+    for (const file of ['requests.log', 'errors.log']) {
+      const log = await readFile(join(fixture.logDir, file), 'utf8');
+      expect(log).toContain('/tasks/start');
+      expect(log).not.toMatch(/private-(session|title|note)-marker/);
+    }
   });
 });
