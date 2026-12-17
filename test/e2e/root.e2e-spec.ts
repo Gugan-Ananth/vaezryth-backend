@@ -40,11 +40,11 @@ describe('RootController (e2e)', () => {
       .post('/api/v1/tasks/start')
       .set('Authorization', 'Bearer private-session-marker')
       .send({ title: 'private-title-marker', note: 'private-note-marker' })
-      .expect(404);
+      .expect(401);
 
     for (const file of ['requests.log', 'errors.log']) {
       const log = await fixture.readLog(file);
-      expect(log).toContain('"status":404');
+      expect(log).toContain('"status":401');
       expect(log).not.toMatch(/private-(session|title|note)-marker/);
     }
   });

@@ -1,3 +1,4 @@
+import { LinkedStudyHall1797465600000 } from './migrations/1797465600000-linked-study-hall.js';
 import 'dotenv/config';
 import type { DataSourceOptions } from 'typeorm';
 import { StudyHallCore1797292800000 } from './migrations/1797292800000-study-hall-core.js';
@@ -29,6 +30,6 @@ export function databaseOptions(
     password: required('DB_PASSWORD'),
     synchronize: false,
     migrationsRun: false,
-    migrations: [StudyHallCore1797292800000],
+    migrations: [StudyHallCore1797292800000, LinkedStudyHall1797465600000],
   };
 }

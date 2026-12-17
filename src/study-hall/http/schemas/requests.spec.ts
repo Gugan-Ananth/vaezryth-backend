@@ -87,13 +87,19 @@ it('accepts normal synced settings and requires at least one changed field', () 
   });
 });
 
-it.each(['', '  ', 'a\0b', false, 42, { transcript: 'text' }, ['voice']])(
-  'rejects invalid title or note %#',
-  (value) => {
-    expect(startTask.safeParse({ ...task, title: value }).success).toBe(false);
-    expect(saveNote.safeParse({ ...note, note: value }).success).toBe(false);
-  },
-);
+it.each([
+  '',
+  '  ',
+  'a\0b',
+  '\ud800',
+  false,
+  42,
+  { transcript: 'text' },
+  ['voice'],
+])('rejects invalid title or note %#', (value) => {
+  expect(startTask.safeParse({ ...task, title: value }).success).toBe(false);
+  expect(saveNote.safeParse({ ...note, note: value }).success).toBe(false);
+});
 
 it('uses PostgreSQL character boundaries for multilingual text', () => {
   for (const length of [200, 201, 2000, 2001]) {

@@ -1,4 +1,10 @@
-import type { Type, INestApplication } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import {
+  Global,
+  Module,
+  type Type,
+  type INestApplication,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -13,7 +19,16 @@ import {
   RequestLogWriter,
 } from '../../src/infrastructure/logging/request-log.writer.js';
 
-export async function createHttpFixture(controllers: Type[] = []) {
+export async function createHttpFixture(
+  controllers: Type[] = [],
+  source?: DataSource,
+) {
+  @Global()
+  @Module({
+    providers: [{ provide: DataSource, useValue: source ?? {} }],
+    exports: [DataSource],
+  })
+  class TestDatabaseModule {}
   const logDir = await mkdtemp(join(tmpdir(), 'vaezryth-http-'));
   let app: INestApplication | undefined;
   async function close() {
@@ -31,7 +46,7 @@ export async function createHttpFixture(controllers: Type[] = []) {
       .overrideModule(observe)
       .useModule(class NoTelemetryModule {})
       .overrideModule(DatabaseModule)
-      .useModule(class NoDatabaseModule {})
+      .useModule(TestDatabaseModule)
       .overrideProvider(LOG_DIRECTORY)
       .useValue(logDir)
       .compile();

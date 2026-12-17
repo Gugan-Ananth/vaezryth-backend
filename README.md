@@ -4,7 +4,13 @@ Vaezryth is the NestJS backend for Study Hall. The [current build plan](plan/stu
 
 ## Implementation status
 
-The only live endpoint is `GET /`, which returns the sample greeting. The [Study Hall API](plan/api-stubs.md) defines future linked-device behavior. The first release stores work locally. The backend currently provides request validation, request logging and a [PostgreSQL migration](src/infrastructure/database/migrations). Authentication, work history handlers and sync are pending. See the [data model](plan/database-schema.md) for planned tables and [archive](plan/archive/) for superseded designs.
+The [24 Study Hall routes](plan/api-stubs.md) run under `/api/v1`. They require a verified device session. The public sample greeting remains at `GET /`. Offline guests keep their work on the device until they link an account and confirm a merge.
+
+### Session provisioning
+
+Sign-in is a separate integration. The product plan leaves the verification method open. After verifying an email, the trusted identity service must create the user, default preferences, account and device in a transaction. For an existing linked user, reuse their account. Issue a cryptographically random 32-byte token encoded as unpadded base64url. Store only the lowercase SHA-256 hex digest of that encoded token in `sessions.token_hash` with the device ID and an expiry. Send the original token to the client over TLS. The client sends `Authorization: Bearer <token>`. Revoking a session or its device takes effect at the next authentication check.
+
+The [test fixture](test/contracts/fixture.ts) demonstrates the database relationships using temporary accounts. No sign-in endpoint or permanent credentials are installed by migrations.
 
 ## Project layout
 
@@ -13,12 +19,15 @@ The only live endpoint is `GET /`, which returns the sample greeting. The [Study
 | `src/main.ts` and `src/app.module.ts` | Start Nest and compose modules |
 | `src/root/` | Sample controller, service and module |
 | `src/http/` | Application-wide validation and safe error responses |
-| `src/study-hall/http/schemas/` | Strict task, sitting and preference input schemas |
+| `src/study-hall/http/` | Controllers, session guard, error filter and strict input schemas |
+| `src/study-hall/application/` | Use cases, merge policy and transaction interfaces |
+| `src/study-hall/domain/` | Clock transitions, recorded time and domain types |
+| `src/study-hall/persistence/` | Owner-scoped PostgreSQL queries, transactions, sync revisions and retry receipts |
 | `src/infrastructure/` | PostgreSQL configuration and migrations, file logging and Observe |
 | `test/e2e/` and `test/support/` | HTTP behavior, isolated app fixtures and test-only controllers |
-| `test/contracts/` | [Proposed API scenarios](test/contracts/README.md) and route matrix |
+| `test/contracts/` | [API scenarios](test/contracts/README.md) and route matrix |
 
-Keep each feature in its own module. Bind request fields and return HTTP responses in controllers. Put use cases such as starting a sitting in application services. Keep clock calculations independent of Nest and TypeORM. Put database queries in repositories and coordinate atomic writes in the use case. Add these directories as functionality lands. Keep unit tests next to their subjects.
+Keep each feature in its own module. Bind request fields and return HTTP responses in controllers. Put use cases such as starting a sitting in application services. Keep clock calculations independent of Nest and TypeORM. Put database queries in repositories and coordinate atomic writes in the use case. Keep unit tests next to their subjects.
 
 Request logs use one JSON object per line with time, HTTP method, route template and status. The writer copies failures to `errors.log`. Set `REQUEST_LOG_DIR` to change the default `logs/` directory. Configure rotation in the deployment environment. The queue drops entries with a warning when 1,024 writes are pending.
 
@@ -42,7 +51,7 @@ yarn db:status
 yarn start:dev
 ```
 
-The API listens on `PORT` (default 3000). Nest and the migration CLI share the same connection settings. Startup checks the connection and leaves schema changes to the migration commands. The initial migration creates users, preferences, tasks, sittings and sitting events. Accounts and sync are deferred. Migration commands compile the project first. Run them before starting watch mode.
+The API listens on `PORT` (default 3000). Nest and the migration CLI share the same connection settings. Startup checks the connection and leaves schema changes to the migration commands. The initial migration creates users, preferences, tasks, sittings and sitting events. The second migration adds linked accounts, devices, sessions, merge previews, receipts, sync and compliments. Reverting it removes that data. Migration commands compile the project first. Run them before starting watch mode.
 
 | Script | What it does |
 | --- | --- |
@@ -54,7 +63,7 @@ The API listens on `PORT` (default 3000). Nest and the migration CLI share the s
 | `yarn start:prod` | Run the built app from `dist/` |
 | `yarn test` | Unit tests (Vitest) |
 | `yarn test:e2e` | End-to-end tests |
-| `yarn test:contracts` | Proposed linked-device scenarios, expected to fail until handlers exist |
+| `yarn test:contracts` | HTTP contracts and persistence tests on temporary PostgreSQL (set `PG_BIN` to its bin directory if needed) |
 | `yarn test:cov` | Coverage |
 | `yarn lint` | Lint `src/` and `test/` |
 

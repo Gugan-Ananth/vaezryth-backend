@@ -3,6 +3,10 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     globals: true,
-    include: ['test/contracts/**/*.contract.ts'],
+    globalSetup: ['./test/support/postgres.ts'],
+    include: [
+      'test/contracts/**/*.contract.ts',
+      'test/integration/**/*.integration.ts',
+    ],
   },
 });

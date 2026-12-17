@@ -2,7 +2,7 @@
 
 [Build plan](study-hall-idea.md) · [Data model](database-schema.md) · [Previous contracts](archive/api-stubs.md)
 
-**Route design.** The first release runs on one device. Use the commands and results below against durable local storage with no mandatory API call, registration or token. The HTTP paths under `/api/v1` describe the corresponding operations for linked devices later. The [request schemas](../src/study-hall/http/schemas/) and Nest validation pipe are implemented. The Study Hall routes themselves are still planned.
+**Route design.** The first release runs on one device. Use the commands and results below against durable local storage with no mandatory API call, registration or token. The HTTP paths under `/api/v1` describe the corresponding operations for linked devices later. The [request schemas](../src/study-hall/http/schemas/) and Nest validation pipe are implemented. All 24 linked routes are implemented. See [session provisioning](../README.md#session-provisioning).
 
 ## Common contract
 
@@ -251,7 +251,7 @@ Only expose the first two toggles until later features ship. Set `compliments` t
 
 ### Linking and syncing
 
-These are proposed boundaries. Email-code versus password verification remains undecided. Require a verified destination session before upload. Linking an empty device can simply pull history. A device with guest work must preview the merge before importing. Sign-in alone never destroys local data.
+These routes accept verified device sessions. Email-code versus password verification remains undecided. Require a verified destination session before upload. Linking an empty device can simply pull history. A device with guest work must preview the merge before importing. Sign-in alone never destroys local data.
 
 | Route | Request and result |
 | --- | --- |
@@ -262,6 +262,8 @@ These are proposed boundaries. Email-code versus password verification remains u
 | `POST /sittings/:id/takeover` | Explicit user action with the next clock event. Transfer control to the calling device and return 200 with the active shape. Keep start, current break and task unchanged. |
 
 Snapshot fields are `sourceId`, `tasks` (ID, title and creation time), `sittings` (including saved notes and versions), `events` (ordered clock commands with sitting ID and action), `preferences` and `compliments`. Exclude drafts and credentials. Rebuild durations from events. Validate all references within the source snapshot before mapping records to the verified destination. Never match tasks by title alone.
+
+The [merge schema](../src/study-hall/http/schemas/merge.schema.ts) defines the accepted JSON. Each sitting requires `id`, `taskId`, `timezone`, `clockVersion`, `note` and `noteVersion`. Events use `eventId`, `sittingId`, `sequence`, `occurredAt` and `action`. Use `correct` with all three replacement values for corrections. Server projections come from ordered events. Previews expire after 30 minutes.
 
 Preview example for the corrected log entry on a destination with no work:
 

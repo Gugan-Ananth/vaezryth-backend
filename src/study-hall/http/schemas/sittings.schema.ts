@@ -9,3 +9,9 @@ export const saveNote = z.strictObject({
   ...mutation,
   note: textField(2000).nullable(),
 });
+
+export const correct = stopSitting.extend({
+  startedAt: event.occurredAt,
+  endedAt: event.occurredAt,
+  breakMs: z.int(),
+});
