@@ -109,7 +109,7 @@ On the web, a linked user sees the same last saved note as on the phone after sy
 
 ## Implications for the backend drafts
 
-The [API](api-stubs.md) and [schema](database-schema.md) now cover these contracts. The [diagram](database-digram.pdf) still shows the earlier design.
+The [API](api-stubs.md) and [schema](database-schema.md) now cover these contracts. The [diagram](archive/database-diagram.pdf) still shows the earlier design.
 
 | Area | Contract to agree on |
 | --- | --- |

@@ -4,7 +4,7 @@
 
 **Decision. Test a small change before committing to the dashboard.** When someone leaves a hard task unfinished, let them save the exact place to begin next time. Put that line above their hours when they return. Test whether it helps more than a recent task title or a sticky note.
 
-The [idea](study-hall-original.md) assumes that seeing progress brings someone back. That works for some people. Others describe the record itself as a reason to stay away. The 9/10 rating for helping people start is an internal prediction. The public accounts below support the problem, but they cannot establish product demand or that Study Hall helps.
+The [idea](archive/study-hall-original.md) assumes that seeing progress brings someone back. That works for some people. Others describe the record itself as a reason to stay away. The 9/10 rating for helping people start is an internal prediction. The public accounts below support the problem, but they cannot establish product demand or that Study Hall helps.
 
 ## What people actually described
 
@@ -40,7 +40,7 @@ The simplest version is a paper slip saying “Next time, start here ____”. Gi
 
 ## Where the current plan could undermine trust
 
-This review refers to the [original idea](study-hall-original.md), [archived API draft](archive/api-stubs.md), [archived schema](archive/database-schema.md) and [diagram labels](database-digram.pdf).
+This review refers to the [original idea](archive/study-hall-original.md), [archived API draft](archive/api-stubs.md), [archived schema](archive/database-schema.md) and [diagram labels](archive/database-diagram.pdf).
 
 | Decision | Proposed resolution and check |
 | --- | --- |

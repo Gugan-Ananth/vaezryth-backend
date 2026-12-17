@@ -2,7 +2,7 @@
 
 **Build the smallest version we can use every day.** Start a real task, put the phone away, and leave a short note that makes the next visit easier. The first test is whether we choose to open it again when we have work to do.
 
-This plan sets the build order. See the [walkthrough](study-hall-experience.md) for screen copy and examples. The [original plan](study-hall-original.md) preserves earlier decisions and alternatives.
+This plan sets the build order. See the [walkthrough](study-hall-experience.md) for screen copy and examples. The [original plan](archive/study-hall-original.md) preserves earlier decisions and alternatives.
 
 ## First release · One person, one device
 
@@ -87,7 +87,7 @@ Keep goals, weekly targets, advanced pattern analysis and quote feeds outside th
 
 ## Backend decisions before implementation
 
-The [API](api-stubs.md) and [schema](database-schema.md) describe the current contracts. Implement the first four locally before adding sync. The [diagram](database-digram.pdf) shows the archived model.
+The [API](api-stubs.md) and [schema](database-schema.md) describe the current contracts. Implement the first four locally before adding sync. The [diagram](archive/database-diagram.pdf) shows the archived model.
 
 | Contract | Required behavior |
 | --- | --- |

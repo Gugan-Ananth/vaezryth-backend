@@ -1,12 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import {
-  continueTask,
-  startTask,
-  stopSitting,
-  saveNote,
-  updatePreferences,
-  syncedPreferences,
-} from './requests.js';
+import { continueTask, startTask } from './tasks.schema.js';
+import { stopSitting, saveNote } from './sittings.schema.js';
+import { updatePreferences, syncedPreferences } from './preferences.schema.js';
 
 const event = {
   eventId: randomUUID(),
@@ -110,4 +105,20 @@ it('uses PostgreSQL character boundaries for multilingual text', () => {
       length <= 2000,
     );
   }
+});
+
+it('rejects values outside PostgreSQL integer and text limits', () => {
+  const overflow = 2147483648;
+  expect(stopSitting.safeParse({ ...event, sequence: overflow }).success).toBe(
+    false,
+  );
+  expect(
+    saveNote.safeParse({ ...note, expectedVersion: overflow }).success,
+  ).toBe(false);
+  expect(
+    syncedPreferences.safeParse({ ...prefs, version: overflow }).success,
+  ).toBe(false);
+  expect(
+    updatePreferences.safeParse({ ...change, zenSoundKey: 'bad\0key' }).success,
+  ).toBe(false);
 });

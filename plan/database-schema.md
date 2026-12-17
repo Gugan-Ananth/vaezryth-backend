@@ -1,6 +1,6 @@
 # Study Hall database schema
 
-Companion to the [build plan](study-hall-idea.md) and [API stubs](api-stubs.md). This is a proposed model, not a migration. The [old PDF](database-digram.pdf) illustrates the [archived schema](archive/database-schema.md).
+Companion to the [build plan](study-hall-idea.md) and [API stubs](api-stubs.md). This is a proposed model, not a migration. The [old PDF](archive/database-diagram.pdf) illustrates the [archived schema](archive/database-schema.md).
 
 **First release** uses durable device storage. Create a local owner without a network request. Store tasks, sittings, clock events and preferences locally. Keep unsubmitted note drafts keyed by sitting ID on that device only. A new install cannot recover an unlinked guest. The PostgreSQL types below describe the same records when sync is available. Use equivalent local types and constraints.
 

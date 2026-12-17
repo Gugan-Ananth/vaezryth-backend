@@ -2,100 +2,25 @@
 
 Vaezryth is the NestJS backend for Study Hall. The [current build plan](plan/study-hall-idea.md) starts with a quiet, offline task timer and an optional note for next time. The [companion prototype](plan/study-hall-experience.md#talking-to-the-mascot) adds an optional animated study partner and tap-to-talk input. Only text the person confirms is eligible for sync.
 
-The service overview below describes the earlier design. See the [API stubs](plan/api-stubs.md) for the current scope.
+## Implementation status
 
-## What this service owns
+The only live endpoint is `GET /`, which returns the sample greeting. The [Study Hall API](plan/api-stubs.md) defines future linked-device behavior. The first release stores work locally. The backend currently provides request validation, request logging and a [PostgreSQL migration](src/infrastructure/database/migrations). Authentication, work history handlers and sync are pending. See the [data model](plan/database-schema.md) for planned tables and [archive](plan/archive/) for superseded designs.
 
-The client sends a small set of sitting events. Vaezryth appends them, folds them into a sitting, and answers every later view from that log. Replaying the events produces the same lines and the same goal numbers on every device.
+## Project layout
 
-| Record | What it stores |
+| Location | Responsibility |
 | --- | --- |
-| Account | An opaque user id, a guest flag, an optional verified email, and a recovery code shown once |
-| Sitting events | An append-only log: `start`, `checkpoint`, `break_start`, `break_end`, `complete`, `stop`, `reconcile` |
-| Sitting | The fold of those events: `started_at`, `last_seen_at`, `ended_at`, `end_reason`, focused time, and break time |
-| Task | A piece of work small enough to start today. It may point at a goal |
-| Goal | One aim, one unit, one target, and the window that target covers |
-| Daily log, week, month, facts | Queries over the same sittings. The client does not send a score |
-| Zen | Nature layers, account uploads, direct audio links, and playlists. Playback is not part of the sitting |
-| Quote | A content id on the end event, so the same line is not shown twice in a row |
+| `src/main.ts` and `src/app.module.ts` | Start Nest and compose modules |
+| `src/root/` | Sample controller, service and module |
+| `src/http/` | Application-wide validation and safe error responses |
+| `src/study-hall/http/schemas/` | Strict task, sitting and preference input schemas |
+| `src/infrastructure/` | PostgreSQL configuration and migrations, file logging and Observe |
+| `test/e2e/` and `test/support/` | HTTP behavior, isolated app fixtures and test-only controllers |
+| `test/contracts/` | [Proposed API scenarios](test/contracts/README.md) and route matrix |
 
-A sitting ends as `completed`, `stopped`, or `closed`. A break sits inside a sitting. It is not an end.
+Keep each feature in its own module. Bind request fields and return HTTP responses in controllers. Put use cases such as starting a sitting in application services. Keep clock calculations independent of Nest and TypeORM. Put database queries in repositories and coordinate atomic writes in the use case. Add these directories as functionality lands. Keep unit tests next to their subjects.
 
-## Accounts
-
-A guest seat is one tap. The server creates an account tied to an opaque id, with no form and no profile. The person can sit immediately.
-
-When they want the same seat on another device, they claim it in two steps: an email, then a code. A throwaway address is enough. There is no password. A recovery code, shown once, lets a guest reclaim the seat without email. The account exists so the log survives a reinstall.
-
-## The clock and the daily log
-
-A sitting is a start and an end. Focused time is `ended_at - started_at - breaks` for a finished sitting, and `now - started_at - breaks` while one is open. Checkpoints every several minutes, while the process is alive, give a kill a last honest moment. They are durability, not a behavior report.
-
-The phone keeps events until the network returns. Vaezryth merges them by sitting id. It does not fill in minutes that were never saved.
-
-- One open sitting per account. Starting on another device closes the previous sitting at its last checkpoint.
-- If the process dies, the next open reconciles the sitting. It ends at the last checkpoint, with reason `closed`. Overnight gaps are not focus. A sitting still open after a long gap, or past a hard cap of a few hours and never into the next day, ends at that last saved moment.
-- A complete under a few seconds stays in the log and does not move the goal.
-- Client time and server receipt time are both stored. A client clock that jumps far backward or forward is repaired with the server receipt time.
-
-Worked example. They start algorithms at 19:00. A checkpoint lands at 19:20. The phone dies at 19:24. Next morning the sitting is `closed` at 19:20. The goal receives 20 minutes. The missing four minutes are dropped on purpose.
-
-Today's log is one line per sitting: task, start, end, focused time, breaks, and reason. That line is the source a person can check a fact against.
-
-## Goals
-
-A goal has a unit the person chose.
-
-- **Minutes.** "20 hours on algorithms this month." A 40-minute sitting moves it by 40 minutes.
-- **Tasks.** "12 chapters." Completing the task counts as one, whatever the duration was.
-- **Milestones.** A short list they wrote. Checking one moves the bar by one.
-
-An aim with no target, such as "become better at math," stays an aim. Sittings still log. They do not pretend to move a percent until a target exists: hours, chapters, or milestones.
-
-The percent is a query over finished sittings. The client does not increment a stored score.
-
-```text
-focused minutes = sum of completed and closed sittings
-                  on this goal, inside the window,
-                  minus breaks, ignoring sub-minimum completes
-
-percent = min(100, focused / target)
-```
-
-A task can belong to a goal, and its focused minutes roll up to that goal. A task with no goal is still a valid sitting. Day, week, and month are windows on the same records. A weekly target and a monthly target are the same goal measured Mondayâ€“Sunday and across the calendar month. Finishing "read chapter 3" today is enough to move "algorithms, 20 hours in March."
-
-## What the hall reads back
-
-The dashboard is four reads of the log.
-
-- **Today.** Each sitting as one line.
-- **Goals.** Current targets with the percent and the raw fraction beside it (`6h 10m of 20h`).
-- **Plan.** Today's tasks, this week's target, and this month's target. An empty plan still returns the log and a way to start.
-- **Facts.** Observations once there are several finished sittings across several different days. Before that, the block is the log itself.
-
-Facts come from start time, duration, breaks, task, and goal. Each fact stores the window it came from and can be opened onto the sittings underneath. If the sittings do not support the sentence, the sentence is not returned. Facts describe the log: when longer sittings tend to start, how weekends compare with weekdays, typical length, where breaks fall, tasks they return to, how soon they sit again, and which goal is receiving the time. They do not grade the week.
-
-The end of a sitting returns four beats for the client to show: the work (task, focused time, breaks), the goal delta when the task had a goal (`6h 10m â†’ 6h 50m`), the line already in today's log, and three equal doors (sit again, take a break, done for today). Zen and the quote attach to the sitting. They do not change the numbers.
-
-## How the pieces connect
-
-```text
-guest account (optional email claim)
-        |
-        v
-task  ----optional---->  goal (one unit, one target, one window)
-  |                         ^
-  v                         |
-sitting (start, checkpoints, breaks, end)
-  |
-  +--> today, this week, this month
-  +--> daily log
-  +--> facts, once the sample is large enough
-  +--> end beat: proof, delta, three doors
-
-zen mix and a quote attach to the sitting.
-They do not change the numbers.
-```
+Request logs use one JSON object per line with time, HTTP method, route template and status. The writer copies failures to `errors.log`. Set `REQUEST_LOG_DIR` to change the default `logs/` directory. Configure rotation in the deployment environment. The queue drops entries with a warning when 1,024 writes are pending.
 
 ## Run the API
 
@@ -129,6 +54,7 @@ The API listens on `PORT` (default 3000). Nest and the migration CLI share the s
 | `yarn start:prod` | Run the built app from `dist/` |
 | `yarn test` | Unit tests (Vitest) |
 | `yarn test:e2e` | End-to-end tests |
+| `yarn test:contracts` | Proposed linked-device scenarios, expected to fail until handlers exist |
 | `yarn test:cov` | Coverage |
 | `yarn lint` | Lint `src/` and `test/` |
 

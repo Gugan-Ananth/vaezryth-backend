@@ -2,7 +2,7 @@
 
 Base path: `/api/v1`
 
-Historical draft for the [original plan](../study-hall-original.md) and [archived schema](database-schema.md). See the [current contracts](../api-stubs.md).
+Historical draft for the [original plan](study-hall-original.md) and [archived schema](database-schema.md). See the [current contracts](../api-stubs.md).
 
 A **task** is a piece of work the person can start again later. A **sitting** is one run of the clock on that task. Pause and resume are breaks inside the open sitting. The day log is the sittings. A goal reads those sittings and moves by quantity only. Zen is the nature bed, the songs on the account, and playlists. It can play during a sitting. It does not change the log or a goal.
 

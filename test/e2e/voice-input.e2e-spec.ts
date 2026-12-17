@@ -1,41 +1,6 @@
-import { Body, Controller, HttpCode, Patch, Post, Put } from '@nestjs/common';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import {
-  startTask,
-  stopSitting,
-  saveNote,
-  updatePreferences,
-} from '../src/study-hall/requests.js';
-import { flushRequestLogs } from '../src/logging/request-log.writer.js';
-import { createHttpFixture } from './http-fixture.js';
-import { clock, mutation, start } from './contracts/fixture.js';
-
-// Exercise the real application pipe and middleware without registering any
-// sample endpoints in production or pretending to persist a sitting.
-@Controller('api/v1/validation-probe')
-class ValidationProbe {
-  @Post('start')
-  start(@Body({ schema: startTask }) value: unknown) {
-    return value;
-  }
-
-  @Post('stop')
-  @HttpCode(200)
-  stop(@Body({ schema: stopSitting }) value: unknown) {
-    return value;
-  }
-
-  @Put('note')
-  note(@Body({ schema: saveNote }) value: unknown) {
-    return value;
-  }
-
-  @Patch('preferences')
-  patch(@Body({ schema: updatePreferences }) value: unknown) {
-    return value;
-  }
-}
+import { ValidationProbe } from '../support/validation-probe.controller.js';
+import { createHttpFixture } from '../support/http-fixture.js';
+import { clock, mutation, start } from '../support/commands.js';
 
 describe('HTTP validation of reviewed voice input', () => {
   const path = '/api/v1/validation-probe/';
@@ -89,9 +54,9 @@ describe('HTTP validation of reviewed voice input', () => {
       .patch(path + 'preferences')
       .send({ ...mutation(0), encouragement: true, spokenReplies: true })
       .expect(400, invalid);
-    await flushRequestLogs();
+
     for (const name of ['requests.log', 'errors.log']) {
-      const text = await readFile(join(fixture.logDir, name), 'utf8');
+      const text = await fixture.readLog(name);
       expect(text).toContain(path + 'note');
       expect(text).not.toContain(marker);
       expect(text).not.toContain('Expired tokens');

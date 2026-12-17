@@ -1,10 +1,6 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { flushRequestLogs } from '../src/logging/request-log.writer.js';
+import { createHttpFixture } from '../support/http-fixture.js';
 
-import { createHttpFixture } from './http-fixture.js';
-
-describe('AppController (e2e)', () => {
+describe('RootController (e2e)', () => {
   let fixture: Awaited<ReturnType<typeof createHttpFixture>>;
   beforeAll(async () => {
     fixture = await createHttpFixture();
@@ -43,11 +39,12 @@ describe('AppController (e2e)', () => {
     await fixture.http
       .post('/api/v1/tasks/start')
       .set('Authorization', 'Bearer private-session-marker')
-      .send({ title: 'private-title-marker', note: 'private-note-marker' });
-    await flushRequestLogs();
+      .send({ title: 'private-title-marker', note: 'private-note-marker' })
+      .expect(404);
+
     for (const file of ['requests.log', 'errors.log']) {
-      const log = await readFile(join(fixture.logDir, file), 'utf8');
-      expect(log).toContain('/tasks/start');
+      const log = await fixture.readLog(file);
+      expect(log).toContain('"status":404');
       expect(log).not.toMatch(/private-(session|title|note)-marker/);
     }
   });

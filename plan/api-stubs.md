@@ -2,7 +2,7 @@
 
 [Build plan](study-hall-idea.md) · [Data model](database-schema.md) · [Previous contracts](archive/api-stubs.md)
 
-**Route design.** The first release runs on one device. Use the commands and results below against durable local storage with no mandatory API call, registration or token. The HTTP paths under `/api/v1` describe the corresponding operations for linked devices later. The [request schemas](../src/study-hall/requests.ts) and Nest validation pipe are implemented. The Study Hall routes themselves are still planned.
+**Route design.** The first release runs on one device. Use the commands and results below against durable local storage with no mandatory API call, registration or token. The HTTP paths under `/api/v1` describe the corresponding operations for linked devices later. The [request schemas](../src/study-hall/http/schemas/) and Nest validation pipe are implemented. The Study Hall routes themselves are still planned.
 
 ## Common contract
 

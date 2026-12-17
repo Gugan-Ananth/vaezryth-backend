@@ -1,6 +1,6 @@
 # Study Hall | Original design archive
 
-> Historical reference. Use the [current build plan](study-hall-idea.md) for scope and implementation order.
+> Historical reference. Use the [current build plan](../study-hall-idea.md) for scope and implementation order.
 
 **Verdict: this is a good product once the extras are gone.** Someone sits down, names the work, starts, and leaves with an honest record that moves a goal. That loop is clear, repeatable, and worth building.
 
